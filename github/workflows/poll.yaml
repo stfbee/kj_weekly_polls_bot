@@ -1,0 +1,29 @@
+name: Weekly Telegram Poll
+
+on:
+  schedule:
+    # Минуты, Часы, День месяца, Месяц, День недели (2 = Вторник)
+    # 7:00 UTC = 10:00 по Московскому времени
+    - cron: '0 7 * * 2'
+  # Позволяет запускать скрипт вручную кнопкой из интерфейса GitHub
+  workflow_dispatch:
+
+jobs:
+  send-poll:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Run Python script
+      env:
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      run: python main.py
+      
