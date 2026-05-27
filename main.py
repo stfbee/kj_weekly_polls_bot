@@ -1,11 +1,37 @@
 import os
+import json
+import urllib.request
 from datetime import datetime, timedelta
-import telebot
 
 TOKEN = os.getenv("TELEGRAM_TOKEN")
-CHAT_ID = int(os.getenv("TELEGRAM_CHAT_ID"))
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
-bot = telebot.TeleBot(TOKEN)
+def send_poll():
+    weekend_dates = get_next_weekend_string()
+    question = f"Выходные {weekend_dates}"
+    options = ["Могу на трену в сб", "могу на трену в вс", "точно не смогу", "Еще не знаю"]
+    
+    url = f"https://telegram.org{TOKEN}/sendPoll"
+    payload = {
+        "chat_id": CHAT_ID,
+        "question": question,
+        "options": json.dumps(options),
+        "is_anonymous": False
+    }
+    
+    req = urllib.request.Request(
+        url, 
+        data=json.dumps(payload).encode('utf-8'), 
+        headers={'Content-Type': 'application/json'}
+    )
+    
+    with urllib.request.urlopen(req) as response:
+        if response.status == 200:
+            print(f"Опрос на {weekend_dates} успешно отправлен!")
+
+if __name__ == "__main__":
+    send_poll()
+
 
 def get_next_weekend_string():
     today = datetime.now()
@@ -14,12 +40,3 @@ def get_next_weekend_string():
     sun = today + timedelta(days=(6 - today.weekday()))
     
     return f"{sat.strftime('%d.%m')}-{sun.strftime('%d.%m')}"
-
-if __name__ == "__main__":
-    weekend_dates = get_next_weekend_string()
-    question = f"Планируете выезд на выходные {weekend_dates}?"
-    options = ["Могу на трену в сб", "могу на трену в вс", "Еще не знаю"]
-    
-    bot.send_poll(CHAT_ID, question, options, is_anonymous=False)
-    print(f"Опрос на {weekend_dates} успешно отправлен.")
-  
